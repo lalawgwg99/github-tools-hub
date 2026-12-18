@@ -7,7 +7,24 @@
 <meta name="description" content="GitHub 工具整合站：Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器，四個工具共用 GitHub 公開資料，中英對照。">
 <link rel="canonical" href="https://lalawgwg99.github.io/github-tools-hub/">
 <link rel="icon" href="data:,">
-<title>GitHub 工具整合站</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GitHub 工具整合站">
+<meta property="og:title" content="GitHub 工具整合站｜Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器">
+<meta property="og:description" content="GitHub 工具整合站：Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器，四個工具共用 GitHub 公開資料，中英對照。">
+<meta property="og:url" content="https://lalawgwg99.github.io/github-tools-hub/">
+<meta property="og:image" content="https://lalawgwg99.github.io/github-tools-hub/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GitHub 工具整合站：Repo 體檢、趨勢雷達、開源時光機、履歷產生器">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GitHub 工具整合站｜Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器">
+<meta name="twitter:description" content="GitHub 工具整合站：Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器，四個工具共用 GitHub 公開資料，中英對照。">
+<meta name="twitter:image" content="https://lalawgwg99.github.io/github-tools-hub/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "GitHub 工具整合站", "url": "https://lalawgwg99.github.io/github-tools-hub/", "inLanguage": "zh-Hant", "description": "GitHub 工具整合站：Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器，四個工具共用 GitHub 公開資料，中英對照。"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "GitHub 工具整合站", "url": "https://lalawgwg99.github.io/github-tools-hub/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "inLanguage": "zh-Hant", "description": "GitHub 工具整合站：Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器，四個工具共用 GitHub 公開資料，中英對照。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "featureList": ["Repo 健康體檢", "GitHub 趨勢雷達", "開源時光機", "GitHub 履歷產生器"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "這四個工具要錢嗎？要註冊嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不用錢，也不用註冊。打開頁面就能用，資料即時查 GitHub 公開 API。"}}, {"@type": "Question", "name": "Repo 體檢的分數怎麼算？", "acceptedAnswer": {"@type": "Answer", "text": "看五件事：README 有沒有寫清楚、有沒有授權條款、有沒有自動測試（CI）、Issue 積壓多不多、最近有沒有更新，每項 20 分，滿分 100。"}}, {"@type": "Question", "name": "為什麼有時候查不到、顯示舊清單？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 公開 API 未登入每小時上限 60 次，超過就暫時查不到。趨勢雷達這時會顯示備援快照，並標明快照日期，不會拿舊資料冒充即時資料。"}}, {"@type": "Question", "name": "我的資料會被存起來嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。這是純靜態頁面，沒有資料庫，你輸入的 repo 或帳號只用來當下查詢，不會儲存。"}}]}</script>
+
+<title>GitHub 工具整合站｜Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -170,6 +187,8 @@ table.checks th:nth-child(3),table.checks td.desc-cell{max-width:none}
 </div>
 </nav>
 
+<main>
+
 <!-- ============ 01 HEALTH ============ -->
 <section id="health">
 <div class="sec-head"><span class="no">01</span><h2>Repo 體檢</h2></div>
@@ -275,7 +294,7 @@ table.checks th:nth-child(3),table.checks td.desc-cell{max-width:none}
 
 <div id="resumeResult" class="hidden">
 <div class="profile">
-<img id="pAvatar" alt="GitHub 大頭貼">
+<img id="pAvatar" alt="GitHub 大頭貼" width="92" height="92" loading="lazy">
 <div class="who">
 <h3 id="pName"></h3>
 <p class="zh1" id="pBioZh"></p>
@@ -292,11 +311,39 @@ table.checks th:nth-child(3),table.checks td.desc-cell{max-width:none}
 </div>
 </section>
 
+
+<section id="guide">
+<div class="sec-head"><span class="no">05</span><h2>怎麼用這四個工具</h2></div>
+<p class="sec-desc">四個工具共用同一份 GitHub 公開資料，不用註冊、不用安裝，打開頁面就能查。下面逐個說明每個工具適合什麼時候用、結果怎麼看。</p>
+<p class="sec-desc-en">All four tools share the same public GitHub data. No sign-up, no install — here is when to use each one and how to read the results.</p>
+
+<h3>Repo 體檢：先看這個專案值不值得用</h3>
+<p>想用一個開源專案之前，先貼上它的 repo 網址。體檢會看五件事：README 有沒有把用途和安裝方式寫清楚、有沒有授權條款（沒有授權，法律上等於不能用）、有沒有自動測試、Issue 積壓多不多、最近有沒有還在更新。每項 20 分、滿分 100，報告可以直接複製下來貼給同事看。分數低不代表專案不好，但缺的那幾項就是你要自己承擔的風險。<a href="https://lalawgwg99.github.io/github-tools-hub/#health">去用 Repo 體檢 →</a></p>
+
+<h3>趨勢雷達：看最近大家在做什麼</h3>
+<p>趨勢雷達抓最近 14 天新出現、星數衝最快的 repo，每筆附中文摘要和一句「這東西在幹嘛」。適合想找新工具、看技術風向的時候快速掃一遍。看到有興趣的，可以一鍵複製成 Threads 文案分享。清單每次開頁即時重抓；如果 GitHub API 次數用完，會顯示備援快照並標明日期。<a href="https://lalawgwg99.github.io/github-tools-hub/#radar">去看趨勢雷達 →</a></p>
+
+<h3>開源時光機：看一個專案怎麼長大的</h3>
+<p>輸入 repo，時光機把它的里程碑排成時間軸：第一個 commit、重要版本、星數成長的轉折點。按播放可以像看影片一樣看它從小專案長成現在的樣子，拖拉滑桿可以停在任何一年。評估一個專案是不是曇花一現、維護者有沒有持續投入，看時間軸比看星數準。<a href="https://lalawgwg99.github.io/github-tools-hub/#time">去用開源時光機 →</a></p>
+
+<h3>履歷產生器：把 GitHub 帳號變成作品集</h3>
+<p>輸入 GitHub 帳號，產生器整理出統計數字、常用語言占比和代表作清單，可以複製成一段履歷摘要，貼到求職信或個人網站。找工作、接案、或單純想整理自己這幾年做了什麼，都用得上。資料全部來自公開 API，私人 repo 不會被讀到。<a href="https://lalawgwg99.github.io/github-tools-hub/#resume">去用履歷產生器 →</a></p>
+
+<h3>常見問題</h3>
+<p><strong>這四個工具要錢嗎？要註冊嗎？</strong><br>不用錢，也不用註冊。打開頁面就能用，資料即時查 GitHub 公開 API。</p>
+<p><strong>Repo 體檢的分數怎麼算？</strong><br>看五件事：README 有沒有寫清楚、有沒有授權條款、有沒有自動測試（CI）、Issue 積壓多不多、最近有沒有更新，每項 20 分，滿分 100。</p>
+<p><strong>為什麼有時候查不到、顯示舊清單？</strong><br>GitHub 公開 API 未登入每小時上限 60 次，超過就暫時查不到。趨勢雷達這時會顯示備援快照，並標明快照日期，不會拿舊資料冒充即時資料。</p>
+<p><strong>我的資料會被存起來嗎？</strong><br>不會。這是純靜態頁面，沒有資料庫，你輸入的 repo 或帳號只用來當下查詢，不會儲存。</p>
+</section>
+
+</main>
+
 <footer>
 <p>體檢、時光機與履歷使用 GitHub 公開 API 即時查詢，未登入每小時上限 60 次。</p>
 <p class="en">Health checks, the time machine, and portfolios query the public GitHub API live; the unauthenticated limit is 60 requests per hour.</p>
 <p>趨勢雷達每次開頁會即時重抓，抓不到時顯示 2026-12-10 的備援快照。</p>
 <p class="en">The trending radar refetches live on every open, and falls back to the Dec 10, 2026 snapshot if the API is unavailable.</p>
+<p><a href="https://lalawgwg99.github.io/github-tools-hub/">首頁</a> · <a href="https://lalawgwg99.github.io/github-tools-hub/#health">Repo 體檢</a> · <a href="https://lalawgwg99.github.io/github-tools-hub/#radar">趨勢雷達</a> · <a href="https://lalawgwg99.github.io/github-tools-hub/#time">開源時光機</a> · <a href="https://lalawgwg99.github.io/github-tools-hub/#resume">履歷產生器</a> · <a href="https://lalawgwg99.github.io/github-tools-hub/#guide">使用說明</a> · <a href="https://lalawgwg99.github.io/github-tools-hub/sitemap.xml">網站地圖</a></p>
 <p><a href="mailto:mumu9988@muse.ai" style="color:inherit">聯絡信箱</a></p>
 </footer>
 </div>
