@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="GitHub 工具整合站：Repo 健康體檢、趨勢雷達、開源時光機、履歷產生器，四個工具共用 GitHub 公開資料，中英對照。">
+<link rel="canonical" href="https://lalawgwg99.github.io/github-tools-hub/">
+<link rel="icon" href="data:,">
+<title>GitHub 工具整合站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#ffffff; --ink:#16181d; --sub:#5b6068; --faint:#8a8f98;
+--line:#e4e4e0; --line2:#efefec; --panel:#fafaf8; --accent:#0f6b3a; --accent-ink:#0f6b3a;
+--warn:#b3540a; --bad:#b3261e; --good:#0f6b3a;
+--chip:#f1f1ee; --btn:#16181d; --btn-ink:#fff;
+--gold:#9a7b1e;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#121316; --ink:#eceee9; --sub:#a7aba2; --faint:#7d8178;
+--line:#2a2c2e; --line2:#222426; --panel:#17181b; --accent:#4cc07a; --accent-ink:#4cc07a;
+--warn:#e08a3c; --bad:#e06c64; --good:#4cc07a;
+--chip:#1e1f22; --btn:#eceee9; --btn-ink:#121316; --gold:#c9a83c;
+}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important; transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
+a{color:var(--accent-ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1,h2{font-family:"Noto Serif TC",serif}
+.en{color:var(--sub)}
+/* header */
+header.top{padding:34px 0 6px}
+header.top h1{font-size:30px;font-weight:900;margin:0 0 6px;letter-spacing:.01em}
+header.top.zh{font-size:16px;margin:0}
+header.top.enline{font-size:14px;color:var(--sub);margin:2px 0 0}
+/* nav */
+nav.tools{position:sticky;top:0;background:var(--bg);z-index:20;border-bottom:1px solid var(--line);margin-top:22px}
+nav.tools.row{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tools.row::-webkit-scrollbar{display:none}
+nav.tools a{flex:1 0 auto;text-align:center;text-decoration:none;color:var(--sub);font-size:14.5px;font-weight:500;padding:12px 10px;border-bottom:2px solid transparent;min-height:44px}
+nav.tools a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+nav.tools a.n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);display:block;line-height:1.2}
+/* sections */
+section{padding:38px 0 8px;border-bottom:1px solid var(--line2)}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-head.no{font-family:"IBM Plex Mono",monospace;color:var(--faint);font-size:14px}
+.sec-head h2{font-size:23px;font-weight:700;margin:0}
+.sec-desc{margin:8px 0 0;font-size:15.5px}
+.sec-desc-en{margin:1px 0 0;font-size:14px;color:var(--sub)}
+/* forms */
+.toolbox{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.inputrow{display:flex;gap:8px;flex-wrap:wrap}
+.inputrow input[type="text"]{flex:1 1 240px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit}
+.btn{appearance:none;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);font-size:15px;font-weight:700;padding:10px 20px;border-radius:8px;cursor:pointer;font-family:inherit;min-height:44px}
+.btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:6px 14px;font-size:13.5px;min-height:36px}
+.btn:disabled{opacity:.45;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chips.lbl{font-size:13px;color:var(--faint)}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:13.5px;cursor:pointer;font-family:"IBM Plex Mono",monospace;min-height:36px}
+.status{font-size:14px;margin-top:12px;min-height:1.4em}
+.status.err{color:var(--bad)}
+/* health */
+.scorewrap{display:flex;gap:22px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.bignum{font-family:"Noto Serif TC",serif;font-size:64px;font-weight:900;line-height:1}
+.bignum small{font-size:22px;color:var(--faint)}
+.grade{font-size:15px}
+.grade b{font-size:19px}
+table.checks{width:100%;border-collapse:collapse;margin-top:18px;font-size:14.5px}
+table.checks th{text-align:left;font-weight:500;color:var(--faint);font-size:12.5px;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+table.checks td{padding:13px 10px 13px 0;border-bottom:1px solid var(--line2);vertical-align:top}
+table.checks td.pts{font-family:"IBM Plex Mono",monospace;white-space:nowrap;text-align:right;padding-right:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.dot.g{background:var(--good)}.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}
+.advice-zh{display:block}
+.advice-en{display:block;color:var(--sub);font-size:13.5px}
+.meta-line{font-size:13.5px;color:var(--sub);margin-top:14px}
+.meta-line.mono{color:var(--ink)}
+/* radar */
+.radar-meta{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:20px}
+.radar-meta.when{font-size:13.5px;color:var(--faint)}
+.radar-list{margin-top:6px}
+.radar-item{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line2);align-items:start}
+.radar-item:last-child{border-bottom:none}
+.rank{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--faint);padding-top:2px}
+.radar-item h3{margin:0;font-size:16.5px;font-weight:700}
+.radar-item h3 a{color:var(--ink);text-decoration:none}
+.radar-item h3 a:hover{text-decoration:underline}
+.radar-item.zh1{margin:3px 0 0;font-size:15px}
+.radar-item.en1{margin:1px 0 0;font-size:13.5px;color:var(--sub)}
+.radar-item.stats{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--sub);margin-top:6px}
+.langtag{display:inline-block;background:var(--chip);border-radius:4px;padding:0 7px;font-size:12px;margin-right:8px;color:var(--ink)}
+.copybtn{white-space:nowrap}
+/* timeline */
+.tl-stage{margin-top:22px}
+.tl-track{position:relative;height:6px;background:var(--line);border-radius:3px;margin:34px 4px 8px}
+.tl-fill{position:absolute;left:0;top:0;height:100%;background:var(--accent);border-radius:3px;width:0%}
+.tl-dot{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:var(--bg);border:2.5px solid var(--faint);transform:translate(-50%,-50%);cursor:pointer;padding:0;min-height:0}
+.tl-dot.on{border-color:var(--accent);background:var(--accent)}
+.tl-years{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint);margin:0 2px}
+.tl-card{margin-top:20px;border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--panel);min-height:118px}
+.tl-card.date{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent-ink);font-weight:600}
+.tl-card h3{margin:4px 0 4px;font-size:18px;font-family:"Noto Serif TC",serif}
+.tl-card p{margin:0;font-size:15px}
+.tl-card p.en2{color:var(--sub);font-size:14px;margin-top:2px}
+.tl-controls{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.tl-controls input[type="range"]{flex:1 1 180px;accent-color:var(--accent);min-height:36px}
+/* resume */
+.profile{display:flex;gap:18px;margin-top:22px;flex-wrap:wrap}
+.profile img{width:92px;height:92px;border-radius:50%;border:1px solid var(--line)}
+.profile.who h3{margin:0;font-size:21px;font-family:"Noto Serif TC",serif}
+.profile.who.zh1{margin:2px 0 0;font-size:15px}
+.profile.who.en1{margin:1px 0 0;font-size:13.5px;color:var(--sub)}
+.pstats{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
+.pstats.v{font-family:"IBM Plex Mono",monospace;font-size:21px;font-weight:600}
+.pstats.k{font-size:12.5px;color:var(--faint)}
+.langbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:16px;border:1px solid var(--line)}
+.langbar div{height:100%}
+.langlegend{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.9}
+.langlegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 12px}
+.langlegend i:first-child{margin-left:0}
+.repo-row{padding:13px 0;border-bottom:1px solid var(--line2)}
+.repo-row:last-child{border-bottom:none}
+.repo-row.nm{font-weight:700}
+.repo-row.nm a{color:var(--ink);text-decoration:none}
+.repo-row.nm a:hover{text-decoration:underline}
+.repo-row.d-zh{font-size:14.5px;margin-top:1px}
+.repo-row.d-en{font-size:13.5px;color:var(--sub)}
+.repo-row.st{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--sub);margin-top:3px}
+footer{padding:30px 0 10px;font-size:13px;color:var(--faint)}
+footer p{margin:2px 0}
+.toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);transform:translateX(-50%) translateY(20px);background:var(--btn);color:var(--btn-ink);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity.25s,transform.25s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+@media (max-width:560px){
+header.top h1{font-size:25px}
+.radar-item{grid-template-columns:26px 1fr}
+nav.tools a{font-size:13px;padding:10px 2px;white-space:nowrap}
+nav.tools a .n{display:inline;margin-right:4px;font-size:10.5px}
+.radar-item .copybtn{grid-column:2;justify-self:start;margin-top:8px;width:auto}
+.bignum{font-size:52px}
+table.checks th:nth-child(3),table.checks td.desc-cell{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+<h1>GitHub 工具整合站</h1>
+<p class="zh">四個工具放一起：看 repo 健康、追熱門、回顧成長、做履歷。</p>
+<p class="enline">Four tools in one place: repo health, trending radar, project history, and a portfolio builder.</p>
+</header>
+
+<nav class="tools" aria-label="工具導覽">
+<div class="row">
+<a href="#health" data-nav="health"><span class="n">01</span>Repo 體檢</a>
+<a href="#radar" data-nav="radar"><span class="n">02</span>趨勢雷達</a>
+<a href="#time" data-nav="time"><span class="n">03</span>開源時光機</a>
+<a href="#resume" data-nav="resume"><span class="n">04</span>履歷產生器</a>
+</div>
+</nav>
+
+<!-- ============ 01 HEALTH ============ -->
+<section id="health">
+<div class="sec-head"><span class="no">01</span><h2>Repo 體檢</h2></div>
+<p class="sec-desc">貼上 repo 網址，五個面向一次打分，告訴你哪裡該補。</p>
+<p class="sec-desc-en">Paste a repo URL and get one score across five checks, with what to fix first.</p>
+
+<div class="toolbox">
+<div class="inputrow">
+<input type="text" id="healthInput" placeholder="github.com/facebook/react 或 facebook/react" autocomplete="off" spellcheck="false" aria-label="Repo 網址">
+<button class="btn" id="healthBtn">開始體檢</button>
+</div>
+<div class="chips">
+<span class="lbl">試試：</span>
+<button class="chip" data-repo="facebook/react">facebook/react</button>
+<button class="chip" data-repo="microsoft/vscode">microsoft/vscode</button>
+<button class="chip" data-repo="lalawgwg99/taicalc-platform">lalawgwg99/taicalc-platform</button>
+</div>
+<div class="status" id="healthStatus" role="status"></div>
+</div>
+
+<div id="healthResult" class="hidden">
+<div class="scorewrap">
+<div class="bignum"><span id="scoreNum">–</span><small> / 100</small></div>
+<div class="grade">
+<b id="gradeTxt"></b><br>
+<span id="gradeZh"></span><br>
+<span class="en" id="gradeEn"></span>
+</div>
+</div>
+<table class="checks" aria-label="體檢項目">
+<thead><tr><th style="width:22%">項目</th><th>建議 · Advice</th><th style="text-align:right">分數</th></tr></thead>
+<tbody id="checksBody"></tbody>
+</table>
+<p class="meta-line" id="healthMeta"></p>
+<p style="margin-top:14px"><button class="btn secondary small" id="healthCopy">複製體檢報告（Threads 可用）</button></p>
+</div>
+</section>
+
+<!-- ============ 02 RADAR ============ -->
+<section id="radar">
+<div class="sec-head"><span class="no">02</span><h2>GitHub 趨勢雷達</h2></div>
+<p class="sec-desc">最近 14 天新建、星數衝最快的 repo，一句話講完它在幹嘛，開頁就會重新抓一次。</p>
+<p class="sec-desc-en">The fastest-rising new repos of the last 14 days, each in one line — refreshed live every time you open this page.</p>
+
+<div class="radar-meta">
+<span class="when" id="radarWhen">備援快照：2026-12-10 09:54（台北時間）· 資料來源：GitHub Search API，依星數排序<br><span class="en">Fallback snapshot: Dec 10, 2026, 09:54 (Taipei) · Source: GitHub Search API, sorted by stars.</span></span>
+<button class="btn secondary small" id="radarRefresh">重新抓取</button>
+</div>
+<div class="status" id="radarStatus" role="status"></div>
+<div class="radar-list" id="radarList"></div>
+</section>
+
+<!-- ============ 03 TIME MACHINE ============ -->
+<section id="time">
+<div class="sec-head"><span class="no">03</span><h2>開源時光機</h2></div>
+<p class="sec-desc">看一個 repo 從第一天到現在怎麼長大的，按播放就走完它的一生。</p>
+<p class="sec-desc-en">Watch a repo grow from day one to today — press play and walk through its life.</p>
+
+<div class="toolbox">
+<div class="inputrow">
+<input type="text" id="timeInput" placeholder="輸入 owner/repo，用你的 repo 查即時里程碑" autocomplete="off" spellcheck="false" aria-label="Repo 名稱">
+<button class="btn" id="timeBtn">查詢</button>
+</div>
+<div class="chips">
+<span class="lbl">經典案例：</span>
+<button class="chip" data-tl="react">facebook/react</button>
+<button class="chip" data-tl="vscode">microsoft/vscode</button>
+</div>
+<div class="status" id="timeStatus" role="status"></div>
+</div>
+
+<div class="tl-stage">
+<div class="tl-track" id="tlTrack"><div class="tl-fill" id="tlFill"></div></div>
+<div class="tl-years"><span id="tlStart"></span><span id="tlEnd"></span></div>
+<div class="tl-card" id="tlCard"></div>
+<div class="tl-controls">
+<button class="btn" id="tlPlay">▶ 播放</button>
+<input type="range" id="tlRange" min="0" max="0" value="0" step="1" aria-label="時間軸進度">
+<span class="mono" id="tlCount" style="font-size:13px;color:var(--faint)"></span>
+</div>
+</div>
+</section>
+
+<!-- ============ 04 RESUME ============ -->
+<section id="resume">
+<div class="sec-head"><span class="no">04</span><h2>GitHub 履歷產生器</h2></div>
+<p class="sec-desc">輸入帳號，把公開 repo、語言和星數整理成一頁作品集。</p>
+<p class="sec-desc-en">Enter a username and turn public repos, languages, and stars into a one-page portfolio.</p>
+
+<div class="toolbox">
+<div class="inputrow">
+<input type="text" id="resumeInput" placeholder="GitHub 帳號，例如 torvalds" autocomplete="off" spellcheck="false" aria-label="GitHub 帳號">
+<button class="btn" id="resumeBtn">產生履歷</button>
+</div>
+<div class="chips">
+<span class="lbl">試試：</span>
+<button class="chip" data-user="lalawgwg99">lalawgwg99</button>
+<button class="chip" data-user="torvalds">torvalds</button>
+<button class="chip" data-user="gaearon">gaearon</button>
+</div>
+<div class="status" id="resumeStatus" role="status"></div>
+</div>
+
+<div id="resumeResult" class="hidden">
+<div class="profile">
+<img id="pAvatar" alt="GitHub 大頭貼">
+<div class="who">
+<h3 id="pName"></h3>
+<p class="zh1" id="pBioZh"></p>
+<p class="en1" id="pBioEn"></p>
+<p style="margin:6px 0 0"><a id="pLink" target="_blank" rel="noopener">在 GitHub 上看 →</a></p>
+</div>
+</div>
+<div class="pstats" id="pStats"></div>
+<div class="langbar" id="langBar"></div>
+<div class="langlegend" id="langLegend"></div>
+<h3 style="font-family:'Noto Serif TC',serif;margin:24px 0 2px;font-size:18px">代表作 · Top repos</h3>
+<div id="topRepos"></div>
+<p style="margin-top:16px"><button class="btn secondary small" id="resumeCopy">複製履歷摘要</button></p>
+</div>
+</section>
+
+<footer>
+<p>體檢、時光機與履歷使用 GitHub 公開 API 即時查詢，未登入每小時上限 60 次。</p>
+<p class="en">Health checks, the time machine, and portfolios query the public GitHub API live; the unauthenticated limit is 60 requests per hour.</p>
+<p>趨勢雷達每次開頁會即時重抓，抓不到時顯示 2026-12-10 的備援快照。</p>
+<p class="en">The trending radar refetches live on every open, and falls back to the Dec 10, 2026 snapshot if the API is unavailable.</p>
+<p><a href="mailto:mumu9988@muse.ai" style="color:inherit">聯絡信箱</a></p>
+</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id);};
+function toast(msg){
+var t = $("toast"); t.textContent = msg; t.classList.add("show");
+setTimeout(function(){ t.classList.remove("show");}, 2200);
+}
+function copyText(txt, okMsg){
+function done(){ toast(okMsg || "已複製");}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(done, function(){ fallback();});
+} else fallback();
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); done();} catch(e){ toast("複製失敗，請手動選取");}
+document.body.removeChild(ta);
+}
+}
+function fmt(n){ return n >= 10000? (Math.round(n/100)/10) + " 萬": n.toLocaleString("en-US");}
+function fmtK(n){ return n >= 1000? (n/1000).toFixed(1).replace(/\.0$/,"") + "k": "" + n;}
+function daysAgo(iso){
+var d = (Date.now() - new Date(iso).getTime()) / 86400000;
+return Math.floor(d);
+}
+function parseRepo(raw){
+if (!raw) return null;
+var s = raw.trim().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/^github\.com\//,"").replace(/\/+$/,"").replace(/\.git$/,"");
+var parts = s.split("/").filter(Boolean);
+if (parts.length < 2) return null;
+return { owner: parts[0], repo: parts[1], full: parts[0] + "/" + parts[1]};
+}
+function gh(path){
+return fetch("https://api.github.com" + path, { headers: { "Accept": "application/vnd.github+json"}})
+.then(function(r){
+if (r.status === 404) throw new Error("notfound");
+if (r.status === 403) throw new Error("ratelimit");
+if (!r.ok) throw new Error("http" + r.status);
+return r.json();
+});
+}
+function errMsg(e){
+if (e.message === "notfound") return "找不到這個 repo，請確認帳號與名稱拼寫。 / Repo not found — check the owner and name.";
+if (e.message === "ratelimit") return "GitHub API 次數用完（未登入每小時 60 次），請稍後再試。 / GitHub API rate limit reached — please try again later.";
+return "查詢失敗，請檢查網路後再試。 / Request failed — check your connection and retry.";
+}
+
+/* ---------- nav highlight ---------- */
+(function(){
+var links = document.querySelectorAll("nav.tools a");
+var secs = ["health","radar","time","resume"].map(function(id){ return $(id);});
+function onScroll(){
+var cur = "health", y = window.scrollY + 140;
+secs.forEach(function(s){ if (s.offsetTop <= y) cur = s.id;});
+links.forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("data-nav") === cur? "true": "false");});
+}
+window.addEventListener("scroll", onScroll, { passive: true}); onScroll();
+})();
+
+/* ---------- 01 HEALTH ---------- */
+var lastHealth = null;
+function scoreRow(name, nameEn, pts, max, zh, en){
+var ratio = pts / max;
+var cls = ratio >= 0.7? "g": (ratio >= 0.4? "w": "b");
+return { name: name, nameEn: nameEn, pts: pts, max: max, zh: zh, en: en, cls: cls};
+}
+function runHealth(full){
+var st = $("healthStatus"); st.textContent = "查詢中… Fetching…"; st.className = "status";
+$("healthBtn").disabled = true;
+var base = "/repos/" + full;
+Promise.allSettled([
+gh(base),
+gh(base + "/readme"),
+gh(base + "/actions/workflows"),
+gh(base + "/languages")
+]).then(function(res){
+$("healthBtn").disabled = false;
+if (res[0].status === "rejected"){ st.textContent = errMsg(res[0].reason); st.className = "status err"; return;}
+var repo = res[0].value;
+var readme = res[1].status === "fulfilled"? res[1].value: null;
+var wf = res[2].status === "fulfilled"? res[2].value: null;
+var langs = res[3].status === "fulfilled"? res[3].value: {};
+var rows = [];
+/* README 20 */
+if (!readme) rows.push(scoreRow("README 說明","README",0,20,"沒有 README，訪客三秒就走，先補一頁專案介紹。","No README — add one page that explains what this project does."));
+else if ((readme.size||0) < 1000) rows.push(scoreRow("README 說明","README",10,20,"README 太短，把安裝方式和用法範例補上。","The README is thin — add install steps and a usage example."));
+else rows.push(scoreRow("README 說明","README",20,20,"README 夠完整，訪客能快速搞懂這個專案。","The README is solid — visitors can understand the project fast."));
+/* License 15 */
+if (repo.license) rows.push(scoreRow("授權條款","License",15,15,"已附 " + repo.license.spdx_id + " 授權，別人可以放心使用與引用。","Licensed under " + repo.license.spdx_id + " — others can use it with confidence."));
+else rows.push(scoreRow("授權條款","License",0,15,"沒有授權條款，等於保留所有權利，建議加上 MIT 或 Apache-2.0。","No license means all rights reserved — add MIT or Apache-2.0."));
+/* CI 20 */
+var wfCount = wf? (wf.total_count || 0): 0;
+if (!wf) rows.push(scoreRow("CI 自動化","CI / Actions",5,20,"查不到 Actions 設定，建議加一條自動測試流程把關。","No Actions data found — add an automated test workflow."));
+else if (wfCount === 0) rows.push(scoreRow("CI 自動化","CI / Actions",0,20,"沒有設定 GitHub Actions，建議加自動測試，每次推送都驗一遍。","No GitHub Actions workflows — add CI so every push gets tested."));
+else rows.push(scoreRow("CI 自動化","CI / Actions",20,20,"已設定 " + wfCount + " 條 Actions 流程，推送有自動把關。", wfCount + " Actions workflow(s) are set up — pushes are checked automatically."));
+/* Issues 20 */
+var oi = repo.open_issues_count || 0;
+if (oi === 0) rows.push(scoreRow("Issue 積壓","Open issues",20,20,"目前沒有未處理的 issue，維護狀態乾淨。","Zero open issues — the backlog is clean."));
+else if (oi <= 30) rows.push(scoreRow("Issue 積壓","Open issues",15,20,"有 " + oi + " 件未結 issue，量還可控，排個時間清一輪。", oi + " open issues — manageable, but worth a cleanup pass."));
+else if (oi <= 200) rows.push(scoreRow("Issue 積壓","Open issues",8,20,"未結 issue 已累積到 " + oi + " 件，建議先關掉過期與重複的。", oi + " open issues have piled up — close the stale and duplicate ones first."));
+else rows.push(scoreRow("Issue 積壓","Open issues",3,20,"未結 issue 高達 " + oi + " 件，建議開一次大掃除並加上標籤分類。", oi + " open issues — run a triage sweep and add labels."));
+/* Recent update 25 */
+var d = daysAgo(repo.pushed_at);
+if (d <= 7) rows.push(scoreRow("最近更新","Last push",25,25,"最近一次推送在 " + Math.max(d,0) + " 天前，專案正活躍。","Last pushed " + Math.max(d,0) + " day(s) ago — actively maintained."));
+else if (d <= 30) rows.push(scoreRow("最近更新","Last push",20,25,"最近一次推送在 " + d + " 天前，還算跟得上節奏。","Last pushed " + d + " days ago — still on a healthy cadence."));
+else if (d <= 180) rows.push(scoreRow("最近更新","Last push",10,25,"已 " + d + " 天沒有推送，若還在維護，建議先推一個小更新。", "No push for " + d + " days — ship a small update if it is still maintained."));
+else rows.push(scoreRow("最近更新","Last push",2,25,"已 " + d + " 天沒有推送，看起來已停更，建議在 README 註明狀態。","No push for " + d + " days — it looks unmaintained, so say so in the README."));
+var total = rows.reduce(function(a,r){ return a + r.pts;}, 0);
+var grade, gZh, gEn;
+if (total >= 85){ grade = "A"; gZh = "狀態很好，維持現在的節奏就行。"; gEn = "In great shape — keep the current rhythm.";}
+else if (total >= 70){ grade = "B"; gZh = "基礎不錯，補上扣分最多的那一項就更穩。"; gEn = "Solid base — fix the lowest-scoring item first.";}
+else if (total >= 50){ grade = "C"; gZh = "還能用，但有明顯缺口，先照建議補前兩項。"; gEn = "Usable but with clear gaps — start with the top two fixes.";}
+else { grade = "D"; gZh = "缺口不少，建議照著清單一項一項補起來。"; gEn = "Plenty of gaps — work through the checklist one by one.";}
+lastHealth = { repo: repo, rows: rows, total: total, grade: grade};
+$("scoreNum").textContent = total;
+$("gradeTxt").textContent = "評級 " + grade;
+$("gradeZh").textContent = gZh; $("gradeEn").textContent = gEn;
+var tb = $("checksBody"); tb.innerHTML = "";
+rows.forEach(function(r){
+var tr = document.createElement("tr");
+tr.innerHTML = "<td><span class='dot " + r.cls + "'></span><b></b><br><span class='en' style='font-size:12.5px'></span></td><td class='desc-cell'><span class='advice-zh'></span><span class='advice-en'></span></td><td class='pts'>" + r.pts + " / " + r.max + "</td>";
+tr.querySelector("b").textContent = r.name;
+tr.querySelector(".en").textContent = r.nameEn;
+tr.querySelector(".advice-zh").textContent = r.zh;
+tr.querySelector(".advice-en").textContent = r.en;
+tb.appendChild(tr);
+});
+var langNames = Object.keys(langs);
+$("healthMeta").innerHTML = "";
+$("healthMeta").appendChild(document.createTextNode(""));
+var a = document.createElement("a"); a.href = repo.html_url; a.target = "_blank"; a.rel = "noopener"; a.className = "mono"; a.textContent = repo.full_name;
+$("healthMeta").appendChild(a);
+$("healthMeta").appendChild(document.createTextNode("　★ " + fmtK(repo.stargazers_count) + " · Fork " + fmtK(repo.forks_count) + " · 主要語言 " + (repo.language || "—") + (langNames.length > 1? "（共 " + langNames.length + " 種）": "") + " · 建立於 " + repo.created_at.slice(0,10)));
+$("healthResult").classList.remove("hidden");
+st.textContent = "";
+$("healthResult").scrollIntoView({ behavior: "smooth", block: "nearest"});
+});
+}
+$("healthBtn").addEventListener("click", function(){
+var p = parseRepo($("healthInput").value);
+if (!p){ $("healthStatus").textContent = "格式不對，輸入 owner/repo 或完整網址。 / Invalid format — enter owner/repo or a full URL."; $("healthStatus").className = "status err"; return;}
+runHealth(p.full);
+});
+$("healthInput").addEventListener("keydown", function(e){ if (e.key === "Enter") $("healthBtn").click();});
+document.querySelectorAll("[data-repo]").forEach(function(b){
+b.addEventListener("click", function(){ $("healthInput").value = b.getAttribute("data-repo"); runHealth(b.getAttribute("data-repo"));});
+});
+$("healthCopy").addEventListener("click", function(){
+if (!lastHealth) return;
+var r = lastHealth.repo;
+var lines = ["" + r.full_name + " — " + lastHealth.total + " / 100（評級 " + lastHealth.grade + "）"];
+lastHealth.rows.forEach(function(x){ lines.push("・" + x.name + " " + x.pts + "/" + x.max + "：" + x.zh);});
+lines.push(r.html_url);
+copyText(lines.join("\n"), "體檢報告已複製");
+});
+
+/* ---------- 02 RADAR (snapshot 2026-12-10) ---------- */
+var RADAR = [
+{ full:"wrong-nebula/sculta", stars:15990, forks:1292, lang:"Rust", created:"2026-12-02", url:"https://github.com/wrong-nebula/sculta",
+zh:"用 Rust 寫的 3D 建模引擎，專門給 AI agent 操作，不用開 Blender 也能建模。",
+en:"A pure-Rust 3D modeling engine built for AI agents — a headless alternative to Blender."},
+{ full:"larpcity/larp", stars:14235, forks:2279, lang:"HLSL", created:"2026-12-05", url:"https://github.com/larpcity/larp",
+zh:"讓 Xbox Series 遊戲能在 Windows 上跑的 D3D12 相容層原始碼。",
+en:"A D3D12 compatibility layer that aims to run Xbox Series titles on Windows."},
+{ full:"nvdriver/nvdriver", stars:7843, forks:996, lang:"Rust", created:"2026-11-27", url:"https://github.com/nvdriver/nvdriver",
+zh:"repo 沒有附說明，僅知是用 Rust 寫的驅動相關專案，細節要進去看原始碼才知道。",
+en:"The repo ships no description — it is a Rust driver-related project, so check the source for details."},
+{ full:"mxhm11cr/WSM", stars:6564, forks:425, lang:"C++", created:"2026-12-02", url:"https://github.com/mxhm11cr/WSM",
+zh:"在 Windows 桌面上直接跑 macOS 應用程式，視窗跟 Windows 程式並排開。",
+en:"Run macOS applications on a Windows desktop, side by side with Windows apps."},
+{ full:"HKUDS/Game-Anything", stars:4783, forks:455, lang:"JavaScript", created:"2026-12-06", url:"https://github.com/HKUDS/Game-Anything",
+zh:"港大團隊做的遊戲化學習專案，主打邊玩遊戲邊學任何東西。",
+en:"A game-based learning project from HKU's data science lab — play games, learn anything."},
+{ full:"RitOnchain/awesome-claude-trading", stars:3722, forks:546, lang:"Python", created:"2026-12-08", url:"https://github.com/RitOnchain/awesome-claude-trading",
+zh:"一份精選清單，收集用 Claude 做交易的工具、提示詞與資源。",
+en:"A curated list of tools, prompts, and resources for trading with Claude."},
+{ full:"openai/mcpfs", stars:3574, forks:197, lang:"Rust", created:"2026-12-01", url:"https://github.com/openai/mcpfs",
+zh:"OpenAI 出的 MCP 檔案系統工具組，讓 AI agent 能安全地讀寫本機檔案。",
+en:"OpenAI's MCP filesystem tools, letting AI agents read and write local files."},
+{ full:"Nwflower/Reims-Go", stars:3456, forks:287, lang:"Go", created:"2026-11-28", url:"https://github.com/Nwflower/Reims-Go",
+zh:"在 Windows 上啟動 macOS 虛擬機的便攜工具，還帶 GPU 圖形加速。",
+en:"A portable launcher for running a GPU-accelerated macOS VM on Windows."}
+];
+function renderRadar(items){
+var list = $("radarList");
+list.innerHTML = "";
+items.forEach(function(r, i){
+var div = document.createElement("div"); div.className = "radar-item";
+var rank = document.createElement("div"); rank.className = "rank"; rank.textContent = String(i+1).padStart(2,"0");
+var main = document.createElement("div");
+var h = document.createElement("h3");
+var a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = r.full;
+h.appendChild(a); main.appendChild(h);
+var pz = document.createElement("p"); pz.className = "zh1"; pz.textContent = r.zh; main.appendChild(pz);
+var pe = document.createElement("p"); pe.className = "en1"; pe.textContent = r.en; main.appendChild(pe);
+var st = document.createElement("div"); st.className = "stats";
+st.innerHTML = "<span class='langtag'></span>\u2605 " + r.stars.toLocaleString("en-US") + " \u00b7 Fork " + r.forks.toLocaleString("en-US") + " \u00b7 " + r.created + " \u5efa\u7acb";
+st.querySelector(".langtag").textContent = r.lang || "\u2014";
+main.appendChild(st);
+var btn = document.createElement("button"); btn.className = "btn secondary small copybtn"; btn.textContent = "\u8907\u88fd Threads \u6587\u6848";
+btn.addEventListener("click", function(){
+copyText("\u4eca\u65e5 GitHub \u71b1\u9580\uff1a" + r.full + "\uff08\u2605" + fmtK(r.stars) + "\uff09\n" + r.zh + "\n" + r.url, "Threads \u6587\u6848\u5df2\u8907\u88fd");
+});
+div.appendChild(rank); div.appendChild(main); div.appendChild(btn);
+list.appendChild(div);
+});
+}
+renderRadar(RADAR);
+function oneSentence(t){
+if (!t) return "";
+var parts = t.split(/(?<=[.!?])\s+/);
+return parts[0].length > 180 ? parts[0].slice(0,177) + "..." : parts[0];
+}
+function fetchRadar(manual){
+var st = $("radarStatus");
+st.textContent = "\u6293\u53d6\u4e2d\u2026 Fetching live data\u2026"; st.className = "status";
+$("radarRefresh").disabled = true;
+var since = new Date(Date.now() - 14*86400000).toISOString().slice(0,10);
+fetch("https://api.github.com/search/repositories?q=created:%3E" + since + "&sort=stars&order=desc&per_page=8", { headers: { "Accept": "application/vnd.github+json" } })
+.then(function(r){ if (!r.ok) throw new Error("http" + r.status); return r.json(); })
+.then(function(data){
+var items = (data.items || []).map(function(it, i){
+var lang = it.language || "\u672a\u6a19\u793a\u8a9e\u8a00";
+var zh, en;
+if (it.description){
+zh = "\u6700\u8fd1\u5169\u9031\u65b0\u5efa\u5c31\u885d\u5230 \u2605 " + it.stargazers_count.toLocaleString("en-US") + "\u7684 " + lang + " \u5c08\u6848\uff0c\u6392\u540d\u7b2c " + (i+1) + "\u540d\u3002";
+en = oneSentence(it.description);
+} else {
+zh = "\u9019\u500b repo \u6c92\u6709\u9644\u8aaa\u660e\uff0c\u50c5\u77e5\u662f\u7528 " + lang + " \u5beb\u7684\u5c08\u6848\uff0c\u7d30\u7bc0\u8981\u9032\u53bb\u770b\u539f\u59cb\u78bc\u624d\u77e5\u9053\u3002";
+en = "No description provided \u2014 see the repo source for details.";
+}
+return { full: it.full_name, stars: it.stargazers_count, forks: it.forks_count, lang: it.language, created: it.created_at.slice(0,10), url: it.html_url, zh: zh, en: en };
+});
+if (!items.length) throw new Error("empty");
+renderRadar(items);
+var now = new Date();
+var stamp = now.toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+$("radarWhen").innerHTML = "";
+$("radarWhen").appendChild(document.createTextNode("\u5373\u6642\u6293\u53d6\uff1a" + stamp + "\uff08\u53f0\u5317\u6642\u9593\uff09\u00b7 \u8cc7\u6599\u4f86\u6e90\uff1aGitHub Search API\uff0c\u65b0\u5efa\u65e5 \u2265 " + since + "\u3001\u4f9d\u661f\u6578\u6392\u5e8f"));
+var br = document.createElement("br"); $("radarWhen").appendChild(br);
+var enSpan = document.createElement("span"); enSpan.className = "en";
+enSpan.textContent = "Fetched live at " + stamp + " (Taipei) \u00b7 Source: GitHub Search API, created since " + since + ", sorted by stars.";
+$("radarWhen").appendChild(enSpan);
+st.textContent = "";
+$("radarRefresh").disabled = false;
+if (manual) toast("\u96f7\u9054\u5df2\u66f4\u65b0");
+})
+.catch(function(){
+$("radarRefresh").disabled = false;
+st.textContent = "\u5373\u6642\u6293\u53d6\u5931\u6557\uff08\u53ef\u80fd\u662f API \u6b21\u6578\u7528\u5b8c\uff09\uff0c\u986f\u793a 2026-12-10 \u5099\u63f4\u5feb\u7167\u3002 / Live fetch failed (possibly rate-limited) \u2014 showing the Dec 10, 2026 fallback snapshot.";
+st.className = "status err";
+});
+}
+$("radarRefresh").addEventListener("click", function(){ fetchRadar(true); });
+fetchRadar(false);
+
+/* ---------- 03 TIME MACHINE ---------- */
+var TL_PRESETS = {
+react: { full:"facebook/react", start:"2013-05-24", end:"2026-12-10", events:[
+{ date:"2013-05-24", title:"第一天 · Day one", zh:"repo 在 GitHub 上建立，隔週在 JSConf US 正式公開。", en:"The repo was created on GitHub and unveiled at JSConf US the following week."},
+{ date:"2015-03-26", title:"React Native 發表", zh:"同一套寫法跨進手機 App，React 從網頁框架變成跨平台方案。", en:"React Native brought the same model to mobile apps, beyond the web."},
+{ date: "2019-02-06", title:"Hooks 時代 · React 16.8", zh:"Hooks 正式推出，函式元件從此能管理狀態，寫法整個翻新。", en:"Hooks shipped in React 16.8, letting function components hold state."},
+{ date:"2022-03-29", title:"React 18", zh:"並行渲染與自動批次更新上線，大型應用的流暢度再往上跳一階。", en:"React 18 added concurrent rendering and automatic batching for smoother large apps."},
+{ date:"2026-12-10", title:"今天 · Today", zh:"累積 252,497 顆星、51,893 次 fork，仍是前端生態的中心。", en:"It now stands at 252,497 stars and 51,893 forks, still central to the frontend ecosystem."}
+]},
+vscode: { full:"microsoft/vscode", start:"2015-09-03", end:"2026-12-10", events:[
+{ date:"2015-09-03", title:"第一天 · Day one", zh:"repo 在 GitHub 上建立，微軟把編輯器的原始碼公開出來。", en:"The repo was created on GitHub as Microsoft open-sourced its editor."},
+{ date:"2016-04-14", title:"VS Code 1.0", zh:"發表不到一年就推出 1.0 版，擴充套件生態開始成形。", en:"Version 1.0 landed within a year of launch, with the extension ecosystem taking shape."},
+{ date:"2019-05-02", title:"Remote Development", zh:"遠端開發擴充包推出，可以直接在容器與遠端主機裡寫程式。", en:"Remote Development extensions made coding inside containers and remote hosts seamless."},
+{ date:"2023-05-10", title:"AI 助手進駐", zh:"GitHub Copilot 深度整合進編輯器，AI 補全變成日常寫程式的一部分。", en:"GitHub Copilot was deeply integrated, making AI completion part of everyday coding."},
+{ date:"2026-12-10", title:"今天 · Today", zh:"累積 195,567 顆星、44,559 次 fork，是全球最多人用的編輯器之一。", en:"It now stands at 195,567 stars and 44,559 forks, among the world's most used editors."}
+]}
+};
+var tlEvents = [], tlIdx = 0, tlTimer = null;
+function tlRender(){
+var ev = tlEvents[tlIdx]; if (!ev) return;
+$("tlRange").max = tlEvents.length - 1; $("tlRange").value = tlIdx;
+$("tlFill").style.width = (tlEvents.length > 1? (tlIdx / (tlEvents.length - 1)) * 100: 100) + "%";
+var track = $("tlTrack");
+track.querySelectorAll(".tl-dot").forEach(function(d, i){ d.classList.toggle("on", i <= tlIdx);});
+var card = $("tlCard");
+card.innerHTML = "<div class='date'></div><h3></h3><p class='zh2'></p><p class='en2'></p>";
+card.querySelector(".date").textContent = ev.date;
+card.querySelector("h3").textContent = ev.title;
+card.querySelector(".zh2").textContent = ev.zh;
+card.querySelector(".en2").textContent = ev.en;
+$("tlCount").textContent = (tlIdx + 1) + " / " + tlEvents.length;
+}
+function tlLoad(events, start, end){
+tlStop();
+tlEvents = events; tlIdx = 0;
+$("tlStart").textContent = start; $("tlEnd").textContent = end;
+var track = $("tlTrack");
+track.querySelectorAll(".tl-dot").forEach(function(d){ d.remove();});
+events.forEach(function(ev, i){
+var b = document.createElement("button"); b.className = "tl-dot"; b.type = "button";
+b.style.left = (events.length > 1? (i / (events.length - 1)) * 100: 50) + "%";
+b.setAttribute("aria-label", ev.date + " " + ev.title);
+b.addEventListener("click", function(){ tlIdx = i; tlRender();});
+track.appendChild(b);
+});
+tlRender();
+}
+function tlStop(){
+if (tlTimer){ clearInterval(tlTimer); tlTimer = null; $("tlPlay").textContent = "▶ 播放";}
+}
+$("tlPlay").addEventListener("click", function(){
+if (tlTimer){ tlStop(); return;}
+if (tlIdx >= tlEvents.length - 1) tlIdx = 0;
+$("tlPlay").textContent = "⏸ 暫停";
+tlTimer = setInterval(function(){
+tlIdx++;
+if (tlIdx >= tlEvents.length - 1){ tlIdx = tlEvents.length - 1; tlRender(); tlStop(); return;}
+tlRender();
+}, 1600);
+tlRender();
+});
+$("tlRange").addEventListener("input", function(){ tlStop(); tlIdx = parseInt(this.value, 10) || 0; tlRender();});
+document.querySelectorAll("[data-tl]").forEach(function(b){
+b.addEventListener("click", function(){
+var p = TL_PRESETS[b.getAttribute("data-tl")];
+$("timeInput").value = p.full;
+$("timeStatus").textContent = "";
+tlLoad(p.events, p.start, p.end);
+});
+});
+function runTimeMachine(full){
+var st = $("timeStatus"); st.textContent = "查詢中… Fetching…"; st.className = "status";
+$("timeBtn").disabled = true;
+Promise.allSettled([ gh("/repos/" + full), gh("/repos/" + full + "/releases?per_page=8")])
+.then(function(res){
+$("timeBtn").disabled = false;
+if (res[0].status === "rejected"){ st.textContent = errMsg(res[0].reason); st.className = "status err"; return;}
+var repo = res[0].value;
+var releases = res[1].status === "fulfilled"? res[1].value: [];
+var events = [];
+events.push({ date: repo.created_at.slice(0,10), title:"第一天 · Day one",
+zh:"repo 在 GitHub 上建立，這是它故事的起點。", en:"The repo was created on GitHub — where its story begins."});
+releases.slice().reverse().forEach(function(r){
+events.push({ date:(r.published_at||r.created_at).slice(0,10), title:"版本 " + (r.tag_name || r.name || ""),
+zh:"發布了 " + (r.tag_name || "新版本") + "，把累積的改動正式交到使用者手上。", en:"Released " + (r.tag_name || "a new version") + ", shipping accumulated changes to users."});
+});
+var pd = daysAgo(repo.pushed_at);
+events.push({ date: repo.pushed_at.slice(0,10), title:"最近一次推送 · Latest push",
+zh:"最近一次推送在 " + Math.max(pd,0) + " 天前，累積 ★ " + fmtK(repo.stargazers_count) + "、Fork " + fmtK(repo.forks_count) + "。",
+en:"Last pushed " + Math.max(pd,0) + " day(s) ago, with " + fmtK(repo.stargazers_count) + " stars and " + fmtK(repo.forks_count) + " forks so far."});
+events.sort(function(a,b){ return a.date < b.date? -1: 1;});
+tlLoad(events, events[0].date, events[events.length-1].date);
+st.textContent = "";
+});
+}
+$("timeBtn").addEventListener("click", function(){
+var p = parseRepo($("timeInput").value);
+if (!p){ $("timeStatus").textContent = "格式不對，輸入 owner/repo 或完整網址。 / Invalid format — enter owner/repo or a full URL."; $("timeStatus").className = "status err"; return;}
+runTimeMachine(p.full);
+});
+$("timeInput").addEventListener("keydown", function(e){ if (e.key === "Enter") $("timeBtn").click();});
+tlLoad(TL_PRESETS.react.events, TL_PRESETS.react.start, TL_PRESETS.react.end);
+
+/* ---------- 04 RESUME ---------- */
+var LANG_COLORS = { JavaScript:"#c9a227", TypeScript:"#2f6db3", Python:"#3a6ea5", HTML:"#c4502e", CSS:"#5b4bc4", Go:"#2a9db8", Rust:"#8a4a2b", Java:"#a06a1c", "C++":"#b3547e", "C#":"#3f7d3a", Shell:"#5d7a4a", Vue:"#2f9e6e", Ruby:"#a02723", PHP:"#5a5f9e", Swift:"#d2691e", Kotlin:"#6a4bc4"};
+var lastResume = null;
+function runResume(user){
+user = (user || "").trim().replace(/^@/,"");
+if (!user){ $("resumeStatus").textContent = "先輸入 GitHub 帳號。 / Enter a GitHub username first."; $("resumeStatus").className = "status err"; return;}
+var st = $("resumeStatus"); st.textContent = "查詢中… Fetching…"; st.className = "status";
+$("resumeBtn").disabled = true;
+Promise.allSettled([
+gh("/users/" + encodeURIComponent(user)),
+gh("/users/" + encodeURIComponent(user) + "/repos?per_page=100&sort=updated")
+]).then(function(res){
+$("resumeBtn").disabled = false;
+if (res[0].status === "rejected"){ st.textContent = errMsg(res[0].reason).replace("repo","帳號").replace("Repo","Account"); st.className = "status err"; return;}
+var u = res[0].value;
+var repos = res[1].status === "fulfilled"? res[1].value: [];
+var own = repos.filter(function(r){ return!r.fork;});
+var totalStars = own.reduce(function(a,r){ return a + r.stargazers_count;}, 0);
+var totalForks = own.reduce(function(a,r){ return a + r.forks_count;}, 0);
+var langBytes = {};
+own.forEach(function(r){ if (r.language) langBytes[r.language] = (langBytes[r.language] || 0) + 1;});
+var langArr = Object.keys(langBytes).map(function(k){ return { name:k, n:langBytes[k]};}).sort(function(a,b){ return b.n - a.n;}).slice(0,5);
+var topLang = langArr.length? langArr[0].name: "—";
+var joinYear = u.created_at.slice(0,4);
+var bioZh, bioEn;
+if (u.bio){ bioZh = "自我介紹：" + u.bio; bioEn = "Bio: " + u.bio;}
+else { bioZh = "這位開發者沒有填自我介紹，下面用他的公開作品說話。"; bioEn = "This developer left no bio — the public work below speaks for itself.";}
+$("pAvatar").src = u.avatar_url;
+$("pName").textContent = (u.name || u.login) + " @" + u.login;
+$("pBioZh").textContent = bioZh; $("pBioEn").textContent = bioEn;
+$("pLink").href = u.html_url;
+var stats = [
+{ v: own.length, k:"公開原創 repo · Own repos"},
+{ v: fmtK(totalStars), k:"累積星數 · Total stars"},
+{ v: fmtK(totalForks), k:"被 fork 次數 · Total forks"},
+{ v: fmtK(u.followers), k:"追蹤者 · Followers"},
+{ v: joinYear, k:"加入年份 · Joined"},
+{ v: topLang, k:"主力語言 · Top language"}
+];
+var ps = $("pStats"); ps.innerHTML = "";
+stats.forEach(function(s){
+var d = document.createElement("div");
+d.innerHTML = "<div class='v'></div><div class='k'></div>";
+d.querySelector(".v").textContent = s.v; d.querySelector(".k").textContent = s.k;
+ps.appendChild(d);
+});
+var bar = $("langBar"); bar.innerHTML = "";
+var legend = $("langLegend"); legend.innerHTML = "";
+var langTotal = langArr.reduce(function(a,l){ return a + l.n;}, 0) || 1;
+langArr.forEach(function(l){
+var seg = document.createElement("div");
+seg.style.width = (l.n / langTotal * 100) + "%";
+seg.style.background = LANG_COLORS[l.name] || "#8a8f98";
+bar.appendChild(seg);
+var item = document.createElement("span");
+var dot = document.createElement("i"); dot.style.background = LANG_COLORS[l.name] || "#8a8f98";
+item.appendChild(dot);
+item.appendChild(document.createTextNode(l.name + " " + Math.round(l.n / langTotal * 100) + "%"));
+legend.appendChild(item);
+});
+if (!langArr.length){ bar.innerHTML = "<div style='width:100%;background:var(--chip)'></div>"; legend.textContent = "沒有可統計的語言資料。 / No language data available.";}
+var top = own.slice().sort(function(a,b){ return b.stargazers_count - a.stargazers_count;}).slice(0,5);
+var box = $("topRepos"); box.innerHTML = "";
+if (!top.length){
+var p = document.createElement("p"); p.style.color = "var(--sub)";
+p.textContent = "沒有公開的原創 repo。 / No public original repos.";
+box.appendChild(p);
+}
+top.forEach(function(r){
+var row = document.createElement("div"); row.className = "repo-row";
+var nm = document.createElement("div"); nm.className = "nm";
+var a = document.createElement("a"); a.href = r.html_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = r.name;
+nm.appendChild(a); row.appendChild(nm);
+var dz = document.createElement("div"); dz.className = "d-zh";
+var de = document.createElement("div"); de.className = "d-en";
+if (r.description){ dz.textContent = "專案說明：" + r.description; de.textContent = "Description: " + r.description;}
+else { dz.textContent = "這個 repo 沒有填說明。"; de.textContent = "This repo has no description.";}
+row.appendChild(dz); row.appendChild(de);
+var stt = document.createElement("div"); stt.className = "st";
+stt.textContent = "★ " + r.stargazers_count + " · Fork " + r.forks_count + (r.language? " · " + r.language: "") + " · 更新 " + r.pushed_at.slice(0,10);
+row.appendChild(stt);
+box.appendChild(row);
+});
+lastResume = { u: u, own: own.length, stars: totalStars, topLang: topLang, top: top, bioZh: bioZh};
+$("resumeResult").classList.remove("hidden");
+st.textContent = "";
+$("resumeResult").scrollIntoView({ behavior: "smooth", block: "nearest"});
+});
+}
+$("resumeBtn").addEventListener("click", function(){ runResume($("resumeInput").value);});
+$("resumeInput").addEventListener("keydown", function(e){ if (e.key === "Enter") $("resumeBtn").click();});
+document.querySelectorAll("[data-user]").forEach(function(b){
+b.addEventListener("click", function(){ $("resumeInput").value = b.getAttribute("data-user"); runResume(b.getAttribute("data-user"));});
+});
+$("resumeCopy").addEventListener("click", function(){
+if (!lastResume) return;
+var u = lastResume.u;
+var lines = [(u.name || u.login) + " @" + u.login, lastResume.bioZh,
+"公開原創 repo " + lastResume.own + " 個 · 累積 ★ " + lastResume.stars + " · 主力語言 " + lastResume.topLang,
+"代表作：" + lastResume.top.map(function(r){ return r.name + "（★" + r.stargazers_count + "）";}).join("、"),
+u.html_url];
+copyText(lines.join("\n"), "履歷摘要已複製");
+});
+</script>
+</body>
+</html>
